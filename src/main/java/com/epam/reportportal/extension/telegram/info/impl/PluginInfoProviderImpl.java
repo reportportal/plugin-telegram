@@ -2,11 +2,12 @@ package com.epam.reportportal.extension.telegram.info.impl;
 
 import static java.util.Optional.ofNullable;
 
-import com.epam.reportportal.extension.telegram.info.PluginInfoProvider;
 import com.epam.reportportal.base.infrastructure.persistence.entity.enums.IntegrationGroupEnum;
 import com.epam.reportportal.base.infrastructure.persistence.entity.integration.IntegrationType;
 import com.epam.reportportal.base.infrastructure.rules.exception.ErrorType;
 import com.epam.reportportal.base.infrastructure.rules.exception.ReportPortalException;
+import com.epam.reportportal.extension.telegram.event.launch.TelegramLaunchFinishEventListener;
+import com.epam.reportportal.extension.telegram.info.PluginInfoProvider;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
@@ -24,6 +25,7 @@ public class PluginInfoProviderImpl implements PluginInfoProvider {
   private static final String FIELDS_KEY = "ruleFields";
 
   private static final String RULE_DESCRIPTION_KEY = "ruleDescription";
+  private static final String RULE_TYPE_KEY = "ruleType";
   private static final String METADATA_KEY = "metadata";
 
   private static final String PLUGIN_DESCRIPTION =
@@ -53,6 +55,7 @@ public class PluginInfoProviderImpl implements PluginInfoProvider {
     updateMetadata(integrationType);
     addFieldsInfo(integrationType);
     addRuleDescriptionInfo(integrationType);
+    addRuleTypeInfo(integrationType);
     return integrationType;
   }
 
@@ -85,6 +88,11 @@ public class PluginInfoProviderImpl implements PluginInfoProvider {
   private void updateMetadata(IntegrationType integrationType) {
     Map<String, Object> details = integrationType.getDetails().getDetails();
     details.put(METADATA_KEY, PLUGIN_METADATA);
+  }
+
+  private void addRuleTypeInfo(IntegrationType integrationType) {
+    Map<String, Object> details = integrationType.getDetails().getDetails();
+    details.put(RULE_TYPE_KEY, TelegramLaunchFinishEventListener.PLUGIN_NOTIFICATION_TYPE);
   }
 
   private void addRuleDescriptionInfo(IntegrationType integrationType) {

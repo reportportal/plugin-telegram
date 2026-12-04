@@ -30,9 +30,9 @@ import com.epam.reportportal.extension.telegram.event.launch.resolver.SenderCase
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.BooleanUtils;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationListener;
 import org.springframework.http.MediaType;
 import org.springframework.web.client.RestClient;
@@ -40,37 +40,20 @@ import org.springframework.web.client.RestClient;
 /**
  * @author <a href="mailto:andrei_piankouski@epam.com">Andrei Piankouski</a>
  */
+@Slf4j
+@RequiredArgsConstructor
 public class TelegramLaunchFinishEventListener implements ApplicationListener<LaunchFinishedNotificationEvent> {
 
-  private static final Logger LOGGER = LoggerFactory.getLogger(TelegramLaunchFinishEventListener.class);
-
-  public final static String TELEGRAM_NOTIFICATION_ATTRIBUTE = "notifications.telegram.enabled";
-  public final static String CHAT_ID = "chatId";
-
-  public final static String API_KEY = "apiKey";
-
-  public final static String PLUGIN_NOTIFICATION_TYPE = "telegram";
+  public static final String TELEGRAM_NOTIFICATION_ATTRIBUTE = "notifications.telegram.enabled";
+  public static final String CHAT_ID = "chatId";
+  public static final String API_KEY = "apiKey";
+  public static final String PLUGIN_NOTIFICATION_TYPE = "telegram";
 
   private final ProjectRepository projectRepository;
-
   private final LaunchRepository launchRepository;
-
   private final SenderCaseMatcher senderCaseMatcher;
-
   private final AttachmentResolver attachmentResolver;
   private final RestClient restClient;
-
-
-  public TelegramLaunchFinishEventListener(
-      ProjectRepository projectRepository, LaunchRepository launchRepository,
-      SenderCaseMatcher senderCaseMatcher, AttachmentResolver attachmentResolver,
-      RestClient restClient) {
-    this.projectRepository = projectRepository;
-    this.launchRepository = launchRepository;
-    this.senderCaseMatcher = senderCaseMatcher;
-    this.attachmentResolver = attachmentResolver;
-    this.restClient = restClient;
-  }
 
   @Override
   public void onApplicationEvent(LaunchFinishedNotificationEvent event) {
@@ -81,7 +64,7 @@ public class TelegramLaunchFinishEventListener implements ApplicationListener<La
         processSenderCases(project, launch, event.getLaunchLink());
       }
     } catch (Exception e) {
-      LOGGER.error("Failed to process Telegram notification for launch");
+      log.error("Failed to process Telegram notification for launch", e);
     }
   }
 
@@ -135,7 +118,7 @@ public class TelegramLaunchFinishEventListener implements ApplicationListener<La
         .body(body)
         .retrieve()
         .toBodilessEntity();
-    LOGGER.debug("Telegram message sent to chat {}", chatId);
+    log.debug("Telegram message sent to chat {}", chatId);
   }
 
   private Optional<String> getChatId(SenderCase senderCase) {
